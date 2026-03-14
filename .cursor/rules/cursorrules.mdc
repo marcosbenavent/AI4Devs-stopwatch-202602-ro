@@ -1,0 +1,29 @@
+ .cursorrules — Stopwatch MBC
+
+## Lógica de botones
+- Clear SIEMPRE resetea al valor fijo DEFAULT (00:08:00). Nunca al último Set.
+- Reset/verde SIEMPRE resetea al último valor fijado con Set.
+- Nunca delegues clearTimer() a resetToSetTime(). Son funciones distintas.
+
+## Easter egg
+- La visibilidad del easter egg debe calcularse en tiempo real en renderPreset().
+- Crea siempre una función updateEggVisibility() reutilizable.
+- Llámala desde renderPreset() Y desde applySet(). Nunca solo desde uno.
+
+## CSS — especificidad
+- Los modificadores (.btn-small, .btn-danger) van SIEMPRE después de la clase base (.btn).
+- Usa selectores compuestos (.btn.btn-small) si el orden no se puede garantizar.
+- Nunca dejes que una clase base sobreescriba un modificador.
+
+## Límites de inputs
+- Los controles numéricos con +/- deben clampear (quedarse en el máximo/mínimo).
+- Nunca wrappear (dar la vuelta al valor). Si llegas a 99:59, te quedas en 99:59.
+
+## Documentación del código
+- Todas las funciones deben tener un comentario JSDoc de al menos una línea.
+- Formato: /** @description Qué hace esta función */
+- Cobertura mínima: 80% de las funciones.
+
+## Markdown
+- Los bloques de código en .md siempre llevan language tag: ```text, ```js, ```html
+- Nunca dejes un ``` sin especificar el lenguaje.
