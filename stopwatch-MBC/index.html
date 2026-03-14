@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stopwatch MBC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="screen" id="screen">
+      <span class="time-main" id="time-main">00:08:00</span>
+      <span class="time-ms" id="time-ms">.000</span>
+    </div>
+    <div class="preset" id="preset">
+      <span>Min</span>
+      <button type="button" class="btn btn-small" id="preset-min-minus" aria-label="Menos un minuto">−</button>
+      <span class="preset-value" id="preset-min">8</span>
+      <button type="button" class="btn btn-small" id="preset-min-plus" aria-label="Más un minuto">+</button>
+      <span>Seg</span>
+      <button type="button" class="btn btn-small" id="preset-sec-minus" aria-label="Menos un segundo">−</button>
+      <span class="preset-value" id="preset-sec">0</span>
+      <button type="button" class="btn btn-small" id="preset-sec-plus" aria-label="Más un segundo">+</button>
+      <button type="button" class="btn btn-set" id="btn-set">Set</button>
+    </div>
+    <div class="buttons">
+      <button type="button" class="btn btn-start" id="btn-start">Start</button>
+      <button type="button" class="btn btn-reset" id="btn-reset">Reset</button>
+      <button type="button" class="btn btn-clear" id="btn-clear">Clear</button>
+    </div>
+    <div class="egg-wrap" id="egg-wrap" hidden>
+      <button type="button" class="btn btn-egg" id="btn-egg">¿No irás a hacerte un huevo pasado por agua? 🥚</button>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
