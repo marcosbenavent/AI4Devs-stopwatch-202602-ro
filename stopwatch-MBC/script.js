@@ -1,8 +1,7 @@
 (function () {
-  var DEFAULT_SET_MS = 8 * 60 * 1000; // 00:08:00 por defecto
-  var EASTER_EGG_MS = 3 * 60 * 1000;  // 3:00 exactos
+  var DEFAULT_SET_MS = 8 * 60 * 1000; // 00:08:00 por defecto (Clear siempre aquí)
 
-  var setTimeMs = DEFAULT_SET_MS;      // último tiempo fijado con Set (Clear/Reset usan este)
+  var setTimeMs = DEFAULT_SET_MS; // último tiempo fijado con Set (botón Reset)
   var remainingMs = DEFAULT_SET_MS;
   var lastTick = 0;
   var animationId = null;
@@ -21,16 +20,19 @@
   var presetMinEl = document.getElementById('preset-min');
   var presetSecEl = document.getElementById('preset-sec');
 
+  /** @description Formatea un número a 2 dígitos con cero a la izquierda. */
   function pad2(n) {
     return (n < 10 ? '0' : '') + n;
   }
 
+  /** @description Formatea un número a 3 dígitos (para milisegundos). */
   function pad3(n) {
     if (n < 10) return '00' + n;
     if (n < 100) return '0' + n;
     return String(n);
   }
 
+  /** @description Convierte milisegundos a objeto { h, m, s, ms } para la pantalla. */
   function msToDisplay(ms) {
     if (ms <= 0) {
       return { h: 0, m: 0, s: 0, ms: 0 };
@@ -42,17 +44,30 @@
     return { h: h, m: m, s: s, ms: msPart };
   }
 
+  /** @description Actualiza la pantalla principal con el tiempo restante (HH:MM:SS y .000). */
   function render() {
     var d = msToDisplay(remainingMs);
     timeMainEl.textContent = pad2(d.h) + ':' + pad2(d.m) + ':' + pad2(d.s);
     timeMsEl.textContent = '.' + pad3(d.ms);
   }
 
+  /** @description Muestra u oculta el easter egg según preset sea exactamente 3:00. */
+  function updateEggVisibility() {
+    if (presetMin === 3 && presetSec === 0) {
+      eggWrap.removeAttribute('hidden');
+    } else {
+      eggWrap.setAttribute('hidden', '');
+    }
+  }
+
+  /** @description Actualiza los valores de preset en la UI y la visibilidad del easter egg. */
   function renderPreset() {
     presetMinEl.textContent = presetMin;
     presetSecEl.textContent = pad2(presetSec);
+    updateEggVisibility();
   }
 
+  /** @description Un frame del cronómetro: resta elapsed y actualiza la pantalla; al llegar a cero para y parpadea. */
   function tick(timestamp) {
     if (!lastTick) lastTick = timestamp;
     var elapsed = timestamp - lastTick;
@@ -71,6 +86,7 @@
     }
   }
 
+  /** @description Alterna entre arrancar y pausar el cronómetro (botón Start/Pause). */
   function startPause() {
     if (remainingMs <= 0) return;
     screenEl.classList.remove('blink-zero');
@@ -89,6 +105,7 @@
     }
   }
 
+  /** Reset verde: vuelve al último tiempo fijado con Set */
   function resetToSetTime() {
     running = false;
     if (animationId !== null) {
@@ -102,10 +119,21 @@
     render();
   }
 
+  /** Clear rojo: siempre 00:08:00 */
   function clearTimer() {
-    resetToSetTime();
+    running = false;
+    if (animationId !== null) {
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    }
+    lastTick = 0;
+    remainingMs = DEFAULT_SET_MS;
+    btnStart.textContent = 'Start';
+    screenEl.classList.remove('blink-zero');
+    render();
   }
 
+  /** @description Fija el tiempo actual del preset como nuevo inicio (Set) y actualiza visibilidad del egg. */
   function applySet() {
     setTimeMs = presetMin * 60000 + presetSec * 1000;
     remainingMs = setTimeMs;
@@ -118,32 +146,40 @@
     btnStart.textContent = 'Start';
     screenEl.classList.remove('blink-zero');
     render();
-    if (setTimeMs === EASTER_EGG_MS) {
-      eggWrap.removeAttribute('hidden');
-    } else {
-      eggWrap.setAttribute('hidden', '');
-    }
+    updateEggVisibility();
   }
 
+  /** @description Incrementa los minutos del preset (clamp 99). */
   function presetMinPlus() {
     if (presetMin < 99) presetMin += 1;
     renderPreset();
   }
 
+  /** @description Decrementa los minutos del preset (clamp 0). */
   function presetMinMinus() {
     if (presetMin > 0) presetMin -= 1;
     renderPreset();
   }
 
+  /** @description Incrementa los segundos del preset; clampa en 99:59 (no wrap). */
   function presetSecPlus() {
-    if (presetSec < 59) presetSec += 1;
-    else { presetSec = 0; presetMin = Math.min(99, presetMin + 1); }
+    if (presetMin === 99 && presetSec === 59) return;
+    if (presetSec < 59) {
+      presetSec += 1;
+    } else {
+      presetSec = 0;
+      if (presetMin < 99) presetMin += 1;
+    }
     renderPreset();
   }
 
+  /** @description Decrementa los segundos del preset (wrap a 59 al bajar de 0 en segundos). */
   function presetSecMinus() {
     if (presetSec > 0) presetSec -= 1;
-    else if (presetMin > 0) { presetMin -= 1; presetSec = 59; }
+    else if (presetMin > 0) {
+      presetMin -= 1;
+      presetSec = 59;
+    }
     renderPreset();
   }
 

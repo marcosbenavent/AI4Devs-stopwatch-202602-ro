@@ -37,7 +37,7 @@
 ---
 
 ## 4. estructura de archivos
-```
+```text
 STOPWATCH-MBC/
   index.html
   styles.css
@@ -58,6 +58,10 @@ STOPWATCH-MBC/
 - [x] Tiempo personalizado con botones + y - y botón Set
 - [x] Easter egg si se fijan exactamente 3 minutos
 - [x] Botón verde de reset al tiempo personalizado
+- [x] Fix: Clear y Reset hacen cosas distintas (Clear → 00:08:00, Reset → último Set)
+- [x] Fix: Easter egg desaparece en tiempo real al cambiar +/- sin pulsar Set
+- [x] Fix: .btn-small no se sobreescribe por .btn en CSS
+- [x] Fix: presetSecPlus clampa en 99:59 en vez de wrappear
 
 ---
 
@@ -73,12 +77,24 @@ STOPWATCH-MBC/
 - Añadido: easter egg para exactamente 3 minutos
 - Añadido: botón verde de reset al tiempo personalizado
 
+### Iteración 3 — Cursor [cite: 2026-03-14]
+- Análisis de CodeRabbit PR #8: 6 issues detectados (2 mayores, 4 menores)
+- Fix: clearTimer() ahora resetea siempre a DEFAULT (00:08:00), no delega en resetToSetTime()
+- Fix: updateEggVisibility() extraída como función independiente, llamada desde renderPreset() y applySet()
+- Fix: .btn-small usa selector compuesto .btn.btn-small para ganar especificidad sobre .btn
+- Fix: presetSecPlus clampa en 99:59 en vez de hacer wrap a 99:00
+- Fix: bloques de código en prompts.md añaden language tag (```text)
+
+### Iteración 4 — Cursor [cite: 2026-03-14]
+- Prompt sección 7 ejecutado: fixes CodeRabbit PR #8 en script.js, styles.css y prompts.md
+
 ---
 
 ## 7. prompt activo
 
-Modifica los ficheros existentes index.html, styles.css y script.js.
-NO crees ficheros nuevos. NO elimines funcionalidad que ya existe.
+Modifica los ficheros existentes script.js y styles.css.
+NO crees ficheros nuevos. NO rompas funcionalidad existente.
+Lee también el fichero .cursor/rules/cursorrules.mdc antes de escribir código.
 
 LO QUE YA EXISTE Y DEBE MANTENERSE:
 - Pantalla con fondo azul claro (#E8EAFF), borde redondeado 16px, borde oscuro 3px
@@ -89,20 +105,32 @@ LO QUE YA EXISTE Y DEBE MANTENERSE:
 - Tiempo inicial: 00:08:00 (cuenta atrás)
 - Al llegar a cero: se detiene y la pantalla parpadea en rojo
 - Fondo blanco, todo centrado vertical y horizontalmente
+- Tiempo personalizado con + / - y botón Set
+- Easter egg para exactamente 3 minutos
+- Botón verde de reset al tiempo personalizado
 
-NUEVO — AÑADIR SIN ROMPER LO ANTERIOR:
+FIXES A APLICAR (detectados por CodeRabbit en PR #8):
 
-1. TIEMPO PERSONALIZADO
-   - Botones "+" y "-" para ajustar minutos y segundos
-   - Botón "Set" que fija ese tiempo como nuevo punto de inicio
-   - El botón "Clear" resetea siempre al último tiempo fijado con Set
+1. FIX CLEAR vs RESET (script.js)
+   - clearTimer() debe resetear SIEMPRE a DEFAULT_SET_MS (00:08:00)
+   - NO debe llamar a resetToSetTime()
+   - resetToSetTime() se mantiene para el botón verde Reset
 
-2. EASTER EGG — 3 MINUTOS
-   - Si el usuario fija exactamente 3:00 con Set,
-     aparece un botón extra con el texto:
-     "¿No irás a hacerte un huevo pasado por agua? 🥚"
-   - El botón desaparece si se cambia a otro tiempo
+2. FIX EASTER EGG (script.js)
+   - Extraer lógica de visibilidad a función: updateEggVisibility()
+   - Llamarla desde renderPreset() para que se actualice con cada +/-
+   - Llamarla también desde applySet()
+   - El egg solo es visible si presetMin===3 && presetSec===0
 
-3. BOTÓN RESET VERDE
-   - Un tercer botón verde para volver al tiempo personalizado
-     sin necesidad de pulsar Set de nuevo
+3. FIX CSS ESPECIFICIDAD (styles.css)
+   - Cambiar .btn-small por .btn.btn-small
+   - O mover el bloque .btn-small después del bloque .btn
+
+4. FIX CLAMPING (script.js)
+   - En presetSecPlus: si presetSec===59 y presetMin===99, no hacer nada
+   - No wrappear segundos a 0 cuando minutos ya están en el máximo
+
+5. FIX MARKDOWN (prompts.md)
+   - El bloque de estructura de carpetas debe usar ```text en vez de ```
+
+---

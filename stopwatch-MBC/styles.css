@@ -71,11 +71,6 @@ body {
   font-weight: bold;
 }
 
-.btn-small {
-  padding: 0.35rem 0.6rem;
-  font-size: 1rem;
-}
-
 .btn-set {
   background: #ddd;
   color: #000;
@@ -98,6 +93,11 @@ body {
   border-radius: 12px;
   cursor: pointer;
   font-family: sans-serif;
+}
+
+.btn.btn-small {
+  padding: 0.35rem 0.6rem;
+  font-size: 1rem;
 }
 
 .btn-start {
